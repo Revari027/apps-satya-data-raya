@@ -1,0 +1,7 @@
+topic_id,title,subject,prerequisite_id
+T01,Algoritma dan pseudocode,Informatika,
+T02,Variabel dan tipe data,Informatika,
+T03,Percabangan,Informatika,T02
+T04,Perulangan,Informatika,T03
+T05,Fungsi,Informatika,T04
+T06,List dan pengolahan data,Informatika,T04

@@ -1,0 +1,50 @@
+import io
+import tempfile
+import unittest
+from pathlib import Path
+
+from edupath.config import FIELDS
+from importlib.util import find_spec
+
+if find_spec("flask"):
+    from edupath.offline import create_app, PAGES
+
+
+@unittest.skipUnless(find_spec("flask"), "Flask belum terpasang")
+class LocalAppTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        app = create_app(Path(temp.name)/"uji.db")
+        app.testing = True
+        self.client = app.test_client()
+        self.client.get("/")
+        with self.client.session_transaction() as state:
+            self.token = state["token"]
+
+    def post(self, action, **fields):
+        return self.client.post("/data",data=dict(token=self.token,action=action,**fields),follow_redirects=True)
+
+    def test_pages_and_demo(self):
+        for _ in range(2):
+            for page in PAGES:
+                with self.subTest(page=page):
+                    self.assertEqual(self.client.get("/"+page).status_code,200)
+            self.assertEqual(self.post("demo").status_code,200)
+        raw = self.client.get("/ekspor?unduh=Riwayat").data
+        self.assertEqual(len(raw.splitlines()),541)
+        self.assertIn(b"DATA SIMULASI",raw)
+        self.assertIn(b"Median",self.client.get("/ekspor?ukur=1").data)
+        self.assertEqual(self.post("reset",konfirmasi="on").status_code,200)
+        self.assertEqual(len(self.client.get("/ekspor?unduh=Riwayat").data.splitlines()),1)
+
+    def test_input_and_import(self):
+        self.post("siswa",sid="X1",nama="Siswa uji",kelas="Uji")
+        self.post("manual",student_id="X1",topic_id="T01",evaluated_on="2026-12-01",score="6",max_score="10")
+        content=(",".join(FIELDS)+"\nIMP,X1,T01,2026-12-08,70,100\n").encode()
+        preview=self.post("preview",tab="unggah",csv=(io.BytesIO(content),"uji.csv"))
+        self.assertIn(b"Konfirmasi dan simpan",preview.data)
+        self.post("simpan",tab="unggah")
+        self.assertIn(b"65.00",self.client.get("/rekomendasi?siswa=X1").data)
+        self.assertEqual(len(self.client.get("/ekspor?siswa=X1&unduh=Riwayat").data.splitlines()),3)
+        self.assertEqual(self.client.post("/data",data={"action":"reset"}).status_code,403)

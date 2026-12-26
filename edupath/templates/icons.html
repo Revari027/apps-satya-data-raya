@@ -1,0 +1,17 @@
+{% macro icon(name) -%}
+{% set shapes = {
+  'beranda':'M3 10 12 3l9 7v10h-6v-6H9v6H3z',
+  'dashboard':'M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z',
+  'data':'M4 6c0-4 16-4 16 0s-16 4-16 0z M4 6v12c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0',
+  'siswa':'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21v-2a8 6 0 0 1 16 0v2',
+  'rekomendasi':'M12 2a10 10 0 1 0 .1 0z M15.5 8.5l-2 5-5 2 2-5z',
+  'kelas':'M3 4h18v13H3z M12 17v4m-4 0h8 M7 12l3-3 3 2 4-4',
+  'katalog':'M12 6C9 3 5 3 2 4v14c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2v14',
+  'riwayat':'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2',
+  'ekspor':'M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5',
+  'tentang':'M12 2a10 10 0 1 0 .1 0z M12 11v6 M12 7v.5',
+  'arah':'M4 12h15m-6-6 6 6-6 6',
+  'cari':'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l6 6'
+} %}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{{ shapes[name] }}"/></svg>
+{%- endmacro %}
