@@ -11,6 +11,7 @@ from .db import connect, initialize
 from .export import export_csv
 from .management import management
 from .recommender import recommend
+from .report import make_pdf
 
 PAGES = ["Beranda", "Dashboard Analytics", "Manajemen Data", "Analisis Siswa",
          "Rekomendasi Pembelajaran", "Analisis Kelas", "Katalog Materi", "Riwayat Evaluasi",
@@ -192,6 +193,9 @@ def workspace(conn, page):
     elif page == PAGES[7]:
         table(n.sort_values("evaluated_on",ascending=False))
     elif page == PAGES[8]:
+        st.download_button("Unduh laporan PDF lengkap",make_pdf(m,recommend(m,topics,materials),n,
+                           group=group or "",student=sid or "",start=str(dates[0]),end=str(dates[1]),source=source),
+                           "EduPath_Laporan.pdf","application/pdf",type="primary")
         for title,frame in [("Analisis",m),("Rekomendasi",recommend(m,topics,materials)),("Riwayat",n)]:
             st.download_button(f"Unduh CSV {title}",export_csv(frame.assign(sumber_filter=source)),
                                f"EduPath_{title}.csv","text/csv")

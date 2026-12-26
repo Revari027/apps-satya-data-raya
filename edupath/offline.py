@@ -17,6 +17,7 @@ from .db import add_student, connect, context, initialize, reset_demo, save
 from .demo_data import demo_rows
 from .export import export_csv
 from .recommender import recommend
+from .report import make_pdf
 from .validation import read_csv
 
 PAGES = {"beranda":"Beranda", "dashboard":"Dashboard Analytics", "data":"Manajemen Data",
@@ -148,6 +149,10 @@ def create_app(path=DATABASE):
         outputs={"Analisis":m,"Rekomendasi":rec,"Riwayat":n}
         if page=="ekspor" and kind in outputs:
             return download(export_csv(outputs[kind].assign(sumber_filter=source)),kind+".csv")
+        if page=="ekspor" and args.get("unduh")=="PDF":
+            return Response(make_pdf(m,rec,n,group=group,student=sid,start=start,end=end,source=source),
+                            mimetype="application/pdf",headers={"Content-Disposition":
+                            'attachment; filename="EduPath_Laporan.pdf"'})
         assessed=m.dropna(subset=["mastery"])
         avg=assessed.groupby("student_id").mastery.mean().mean()
         metrics=[("Siswa",len(roster)),("Evaluasi",len(n)),("Penguasaan",f"{avg:.1f}" if len(assessed) else "Belum dinilai"),

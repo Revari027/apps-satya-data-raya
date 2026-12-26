@@ -62,3 +62,8 @@ class LocalAppTests(unittest.TestCase):
         self.assertIn(b"Rencana terperinci",detail)
         self.assertIn(b"Prasyarat:",detail)
         self.assertIn(b"siswa=S001",detail)
+        pdf=self.client.get("/ekspor?kelas=X-A&siswa=S001&awal=2026-12-01&akhir=2026-12-31&unduh=PDF")
+        self.assertEqual(pdf.status_code,200)
+        self.assertEqual(pdf.mimetype,"application/pdf")
+        self.assertTrue(pdf.data.startswith(b"%PDF-"))
+        self.assertGreater(len(pdf.data),10000)

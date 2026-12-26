@@ -20,7 +20,7 @@ Buka alamat lokal yang dicetak di terminal. Gunakan Ctrl+C untuk menghentikan se
 3. Gunakan **Input Manual** untuk menambah satu hasil evaluasi.
 4. Pilih kelas, siswa, dan tanggal di **Dashboard Analytics**. Buka **Analisis Siswa** untuk tabel penguasaan atau **Analisis Kelas** untuk perbandingan topik.
 5. **Rekomendasi Pembelajaran** menunjukkan aktivitas, bukti dan prasyarat. Detail bahan belajar tersedia di katalog.
-6. Di **Ekspor dan Laporan**, terapkan filter sebelum mengunduh hasil. Tombol benchmark mengukur normalisasi dan agregasi pada mesin pengguna.
+6. Di **Ekspor dan Laporan**, terapkan filter sebelum mengunduh CSV atau laporan PDF lengkap. PDF memuat logo UNJ, identitas filter, ringkasan, penguasaan, rekomendasi, riwayat, metode perhitungan, dan nomor halaman. Tombol benchmark mengukur normalisasi dan agregasi pada mesin pengguna.
 
 ## Pemeriksaan
 ```powershell
