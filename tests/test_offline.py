@@ -67,3 +67,16 @@ class LocalAppTests(unittest.TestCase):
         self.assertEqual(pdf.mimetype,"application/pdf")
         self.assertTrue(pdf.data.startswith(b"%PDF-"))
         self.assertGreater(len(pdf.data),10000)
+
+    def test_chart_controls_export_icons_and_clean_text(self):
+        self.post("demo")
+        dashboard=self.client.get("/dashboard")
+        self.assertEqual(dashboard.status_code,200)
+        for marker in (b"data-sort-bars",b"data-trend-point",b"data-legend-item"):
+            self.assertIn(marker,dashboard.data)
+        export=self.client.get("/ekspor")
+        self.assertEqual(export.status_code,200)
+        self.assertIn(b"unduh=PDF",export.data)
+        self.assertEqual(export.data.count(b"Unduh CSV"),3)
+        self.assertNotIn(b"\xc3\x82\xc2\xb7",dashboard.data)
+        self.assertNotIn(b"\xc3\x82\xc2\xb7",export.data)
