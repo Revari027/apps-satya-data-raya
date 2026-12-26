@@ -80,14 +80,31 @@ def dashboard(m, normalized, single):
             table(trend)
     st.subheader("Distribusi kategori penguasaan")
     counts = m.status.value_counts().reindex(STATUS,fill_value=0).rename_axis("Kategori").reset_index(name="Jumlah")
-    chart(px.bar(counts,x="Kategori",y="Jumlah",color="Kategori",
-                 color_discrete_map=dict(zip(STATUS,["#B91C1C","#92400E","#166534","#64748B"]))))
+    colors=dict(zip(STATUS,["#db6b65","#e5a846","#40a783","#a9b8c5"]))
+    left,right=st.columns(2)
+    with left:
+        fig=px.pie(counts,names="Kategori",values="Jumlah",hole=.58,color="Kategori",
+                   color_discrete_map=colors)
+        fig.update_traces(textinfo="label+percent",hovertemplate="%{label}: %{value}<extra></extra>")
+        chart(fig)
+    with right:
+        chart(px.bar(counts,x="Kategori",y="Jumlah",color="Kategori",color_discrete_map=colors))
     st.subheader("Peta penguasaan siswa")
     matrix = m.pivot(index="student_id",columns="title",values="mastery")
     chart(px.imshow(matrix,zmin=0,zmax=100,aspect="auto",color_continuous_scale="Blues",
                     labels=dict(x="Topik",y="Siswa",color="Penguasaan")))
     with st.expander("Tabel detail penguasaan"):
         table(m)
+    if not single:
+        st.subheader("Buka detail siswa")
+        roster=m[["student_id","display_name","class_name"]].drop_duplicates()
+        selected=st.selectbox("Pilih siswa dari hasil filter",[None,*roster.student_id],
+                              format_func=lambda x: "Pilih siswa" if x is None else
+                              f"{roster.loc[roster.student_id==x,'display_name'].iloc[0]} · {x}")
+        if selected and st.button("Lihat analisis siswa",key="open_student"):
+            st.session_state.selected_student=selected
+            st.session_state.next_page=PAGES[3]
+            st.rerun()
 
 
 def workspace(conn, page):
@@ -136,7 +153,14 @@ def workspace(conn, page):
     roster = students if group is None else students.loc[students.class_name == group]
     ids = list(roster.student_id)
     individual = page in [PAGES[3],PAGES[4]]
-    sid = b.selectbox("Siswa",ids if individual else [None,*ids],format_func=lambda x:x or "Semua siswa")
+    options=ids if individual else [None,*ids]
+    if st.session_state.get("student_filter") not in options:
+        st.session_state["student_filter"]=options[0] if options else None
+    if st.session_state.get("selected_student") in ids and individual:
+        chosen=st.session_state.pop("selected_student")
+        st.session_state["student_filter"] = chosen
+    sid = b.selectbox("Siswa",options,format_func=lambda x:x or "Semua siswa",
+                      key="student_filter")
     if sid:
         roster = roster.loc[roster.student_id == sid]
     first = date.fromisoformat(evals.evaluated_on.min()) if len(evals) else date.today()
@@ -157,6 +181,8 @@ def workspace(conn, page):
             st.info("Pilih satu siswa untuk melihat tiga rekomendasi aktif teratas.")
     elif page == PAGES[3]:
         dashboard(m,n,sid)
+        st.subheader("Rekomendasi dan langkah belajar")
+        show_plan(recommend(m,topics,materials),True)
         table(m)
     elif page == PAGES[4]:
         show_plan(recommend(m,topics,materials),True)

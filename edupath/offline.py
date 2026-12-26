@@ -129,8 +129,14 @@ def create_app(path=DATABASE):
         ids=list(roster.student_id)
         if sid not in ids:
             sid=ids[0] if ids and page in ("siswa","rekomendasi") else ""
-        start=args.get("awal") or (evals.evaluated_on.min() if len(evals) else date.today().isoformat())
-        end=args.get("akhir") or date.today().isoformat()
+        default_start=evals.evaluated_on.min() if len(evals) else date.today().isoformat()
+        def valid_date(value, fallback):
+            try:
+                return date.fromisoformat(value).isoformat() if value else fallback
+            except ValueError:
+                return fallback
+        start=valid_date(args.get("awal"),default_start)
+        end=valid_date(args.get("akhir"),date.today().isoformat())
         if sid:
             roster=roster.loc[roster.student_id==sid]
         n=normalize_scores(filtered(evals,roster.student_id,start,end))
@@ -148,12 +154,30 @@ def create_app(path=DATABASE):
                  ("Ketuntasan",f"{100*(assessed.mastery>=75).mean():.1f}%" if len(assessed) else "Belum dinilai"),
                  ("Perlu penguatan",sum(assessed.mastery<75))]
         active=rec[rec.state=="Aktif"].head(3).to_dict("records") if len(rec) and sid else []
+        student_links=students.loc[students.student_id.isin(ids)].to_dict("records")
+        student_summaries=[]
+        for student in student_links:
+            rows=m.loc[m.student_id==student["student_id"]]
+            scored=rows.mastery.dropna()
+            student_summaries.append({**student,"average":round(scored.mean(),1) if len(scored) else None,
+                                      "assessed":len(scored),"total":len(rows)})
+        slices=[]
+        palette=["#db6b65","#e5a846","#40a783","#a9b8c5"]
+        counts=m.status.value_counts().reindex(STATUS,fill_value=0)
+        cursor=0
+        for label,count,color in zip(STATUS,counts,palette):
+            share=100*int(count)/len(m) if len(m) else 0
+            slices.append({"label":label,"count":int(count),"color":color,"start":cursor,"end":cursor+share})
+            cursor+=share
+        donut="conic-gradient("+", ".join(f"{s['color']} {s['start']:.3f}% {s['end']:.3f}%" for s in slices)+")" if len(m) else "#e6edf1"
         trend=n.groupby("evaluated_on").normalized_score.mean().items()
         benchmark,env=measure(students,topics) if page=="ekspor" and args.get("ukur") else (None,"")
         catalog=materials.loc[(materials.topic_id==args.get("topik","T01")) & (materials.level==args.get("level","remedial"))]
         return render_template("local.html",page=page,pages=PAGES,metrics=metrics,classes=sorted(students.class_name.unique()),
             start=start,end=end,ids=ids,sid=sid,group=group,source=source,topics=topics.to_dict("records"),
             bars=summary.to_dict("records"),trend=list(trend),active=active,coverage=f"{len(assessed)} / {len(m)}",
+            student_summaries=student_summaries,slices=slices,donut=donut,
+            student_plan=rec.to_dict("records") if sid and len(rec) else [],
             distribution=m.status.value_counts().reindex(STATUS,fill_value=0).items(),
             heat=m.pivot(index="student_id",columns="topic_id",values="mastery"),catalog=catalog.to_dict("records"),
             detail=table({"kelas":summary,"siswa":m,"rekomendasi":rec,"riwayat":n}.get(page,pd.DataFrame())),

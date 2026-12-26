@@ -48,3 +48,17 @@ class LocalAppTests(unittest.TestCase):
         self.assertIn(b"65.00",self.client.get("/rekomendasi?siswa=X1").data)
         self.assertEqual(len(self.client.get("/ekspor?siswa=X1&unduh=Riwayat").data.splitlines()),3)
         self.assertEqual(self.client.post("/data",data={"action":"reset"}).status_code,403)
+
+    def test_filtered_pages_and_student_detail(self):
+        self.post("demo")
+        for route in ("dashboard", "siswa", "rekomendasi", "kelas", "riwayat", "ekspor"):
+            for query in ("kelas=X-A&siswa=S001&awal=2026-12-01&akhir=2026-12-31",
+                          "kelas=X-A&awal=2026-12-01&akhir=2026-12-31",
+                          "siswa=tidak-ada&awal=invalid&akhir=invalid",
+                          "kelas=tidak-ada&awal=2026-12-31&akhir=2026-12-01"):
+                with self.subTest(route=route,query=query):
+                    self.assertEqual(self.client.get(f"/{route}?{query}").status_code,200)
+        detail=self.client.get("/siswa?kelas=X-A&siswa=S001&awal=2026-12-01&akhir=2026-12-31").data
+        self.assertIn(b"Rencana terperinci",detail)
+        self.assertIn(b"Prasyarat:",detail)
+        self.assertIn(b"siswa=S001",detail)
