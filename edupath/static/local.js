@@ -11,6 +11,8 @@ document.querySelectorAll("[data-table-search]").forEach((field) => {
       row.hidden = !row.textContent.toLocaleLowerCase("id").includes(query);
       if (!row.hidden) visible++;
     });
-    status.textContent = query ? visible + " dari " + rows.length + " baris ditampilkan" : "";
+    status.textContent = query
+      ? visible + " dari " + rows.length + " baris ditampilkan"
+      : "";
   });
 });

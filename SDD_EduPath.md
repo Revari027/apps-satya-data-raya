@@ -1,17 +1,18 @@
 # Software Design Document (SDD)
+
 ## EduPath — Personalized Learning Recommendation System
 
-| Metadata | Nilai |
-|---|---|
-| Versi | 1.0 — rancangan implementasi |
-| Mata kuliah | Data Raya dan Pemprograman |
-| Institusi | Universitas Negeri Jakarta |
-| Dosen | Dr. Dina Rahmi Darman M.Pd. |
-| Nama mahasiswa | Satya Irvani Rasya |
-| NIM | [Isi sendiri] |
-| Program studi | Pendidikan Teknik Informatika dan Komputer |
-| Bahasa aplikasi dan laporan | Indonesia |
-| Status | Spesifikasi, belum diimplementasikan atau diuji |
+| Metadata                    | Nilai                                           |
+| --------------------------- | ----------------------------------------------- |
+| Versi                       | 1.0 — rancangan implementasi                    |
+| Mata kuliah                 | Data Raya dan Pemprograman                      |
+| Institusi                   | Universitas Negeri Jakarta                      |
+| Dosen                       | Dr. Dina Rahmi Darman M.Pd.                     |
+| Nama mahasiswa              | Satya Irvani Rasya                              |
+| NIM                         | [Isi sendiri]                                   |
+| Program studi               | Pendidikan Teknik Informatika dan Komputer      |
+| Bahasa aplikasi dan laporan | Indonesia                                       |
+| Status                      | Spesifikasi, belum diimplementasikan atau diuji |
 
 ## 0. Kontrak kerja untuk Codex
 
@@ -53,21 +54,21 @@ Tidak mencakup LMS lengkap, chatbot, prediksi kelulusan, diagnosis kemampuan psi
 
 ## 2. Kebutuhan fungsional
 
-| ID | Fitur | Prioritas | Kriteria penerimaan |
-|---|---|---|---|
-| FR01 | Dataset demo | Wajib | Data sintetis deterministik dapat dimuat ulang tanpa duplikasi |
-| FR02 | Impor CSV | Wajib | Preview, validasi, laporan baris salah, konfirmasi sebelum simpan |
-| FR03 | Input evaluasi manual | Wajib | Siswa, topik, tanggal, skor dan skor maksimum tervalidasi |
-| FR04 | Analisis hasil | Wajib | Rata-rata, jumlah evaluasi, status penguasaan per topik |
-| FR05 | Rekomendasi personal | Wajib | Materi, prioritas, alasan, aktivitas, target dan durasi |
-| FR06 | Dashboard | Wajib | KPI, grafik per topik, tren tanggal dan tabel detail |
-| FR07 | Filter | Wajib | Siswa, kelas dan rentang tanggal memengaruhi seluruh hasil terkait |
-| FR08 | Ekspor | Wajib | CSV analisis dan rekomendasi sesuai filter |
-| FR09 | Katalog materi | Wajib | Materi lokal tersedia untuk seluruh topik dan tingkat |
-| FR10 | Evaluasi ulang | Wajib | Data baru menghasilkan perhitungan ulang tanpa nilai lama tertinggal |
-| FR11 | Analisis kelas | Tambahan | Rata-rata penguasaan per topik dan jumlah siswa yang memiliki data |
-| FR12 | Benchmark data | Tambahan | Pengukuran waktu dan ukuran dataset aktual, tanpa klaim palsu |
-| FR13 | Hapus data demo | Tambahan | Konfirmasi eksplisit dan transaksi aman |
+| ID   | Fitur                 | Prioritas | Kriteria penerimaan                                                  |
+| ---- | --------------------- | --------- | -------------------------------------------------------------------- |
+| FR01 | Dataset demo          | Wajib     | Data sintetis deterministik dapat dimuat ulang tanpa duplikasi       |
+| FR02 | Impor CSV             | Wajib     | Preview, validasi, laporan baris salah, konfirmasi sebelum simpan    |
+| FR03 | Input evaluasi manual | Wajib     | Siswa, topik, tanggal, skor dan skor maksimum tervalidasi            |
+| FR04 | Analisis hasil        | Wajib     | Rata-rata, jumlah evaluasi, status penguasaan per topik              |
+| FR05 | Rekomendasi personal  | Wajib     | Materi, prioritas, alasan, aktivitas, target dan durasi              |
+| FR06 | Dashboard             | Wajib     | KPI, grafik per topik, tren tanggal dan tabel detail                 |
+| FR07 | Filter                | Wajib     | Siswa, kelas dan rentang tanggal memengaruhi seluruh hasil terkait   |
+| FR08 | Ekspor                | Wajib     | CSV analisis dan rekomendasi sesuai filter                           |
+| FR09 | Katalog materi        | Wajib     | Materi lokal tersedia untuk seluruh topik dan tingkat                |
+| FR10 | Evaluasi ulang        | Wajib     | Data baru menghasilkan perhitungan ulang tanpa nilai lama tertinggal |
+| FR11 | Analisis kelas        | Tambahan  | Rata-rata penguasaan per topik dan jumlah siswa yang memiliki data   |
+| FR12 | Benchmark data        | Tambahan  | Pengukuran waktu dan ukuran dataset aktual, tanpa klaim palsu        |
+| FR13 | Hapus data demo       | Tambahan  | Konfirmasi eksplisit dan transaksi aman                              |
 
 Tiga fitur inti untuk UAS: pengelolaan data, analisis hasil belajar, rekomendasi pembelajaran. Dashboard dan ekspor merupakan keluaran pendukung.
 
@@ -129,12 +130,12 @@ Database runtime `data/edupath.db` tidak perlu masuk Git. Sertakan semua modul d
 
 ## 4. Model data
 
-| Entitas | Kolom | Aturan |
-|---|---|---|
-| students | student_id TEXT PK, display_name TEXT, class_name TEXT | ID unik; nama sintetis |
-| topics | topic_id TEXT PK, title TEXT, subject TEXT, prerequisite_id TEXT nullable | FK ke topics; tanpa siklus |
-| evaluations | evaluation_id TEXT PK, student_id TEXT FK, topic_id TEXT FK, evaluated_on TEXT, score REAL, max_score REAL | tanggal ISO YYYY-MM-DD, 0 <= score <= max_score, max_score > 0 |
-| materials | material_id TEXT PK, topic_id TEXT FK, level TEXT, title TEXT, content TEXT, duration_min INTEGER, source TEXT | level remedial/practice/enrichment; durasi positif |
+| Entitas     | Kolom                                                                                                          | Aturan                                                         |
+| ----------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| students    | student_id TEXT PK, display_name TEXT, class_name TEXT                                                         | ID unik; nama sintetis                                         |
+| topics      | topic_id TEXT PK, title TEXT, subject TEXT, prerequisite_id TEXT nullable                                      | FK ke topics; tanpa siklus                                     |
+| evaluations | evaluation_id TEXT PK, student_id TEXT FK, topic_id TEXT FK, evaluated_on TEXT, score REAL, max_score REAL     | tanggal ISO YYYY-MM-DD, 0 <= score <= max_score, max_score > 0 |
+| materials   | material_id TEXT PK, topic_id TEXT FK, level TEXT, title TEXT, content TEXT, duration_min INTEGER, source TEXT | level remedial/practice/enrichment; durasi positif             |
 
 Indeks evaluations(student_id, topic_id, evaluated_on). Jangan simpan rekomendasi sebagai sumber kebenaran; hitung dari evaluasi dan katalog. Tidak menghapus master yang masih direferensikan. Gunakan `PRAGMA foreign_keys=ON` pada setiap koneksi.
 
@@ -153,14 +154,14 @@ Hilangkan spasi awal pada contoh ketika membuat file. Encoding UTF-8 (boleh BOM)
 
 Gunakan seed 42, 30 siswa anonim S001–S030, 2 kelas, 6 topik, 3 evaluasi per siswa per topik = 540 baris. Tanggal tetap dalam Desember 2026; variasikan skor secara masuk akal. Jangan gunakan identitas siswa nyata. Beri label jelas `DATA SIMULASI` di UI dan ekspor. Buat dataset kecil khusus tes untuk kasus nilai batas dan data kosong. Materi dibuat sendiri secara ringkas atau memakai sumber sah yang dicatat; jangan mengarang URL.
 
-| ID | Topik | Prasyarat |
-|---|---|---|
-| T01 | Algoritma dan pseudocode | — |
-| T02 | Variabel dan tipe data | — |
-| T03 | Percabangan | T02 |
-| T04 | Perulangan | T03 |
-| T05 | Fungsi | T04 |
-| T06 | List dan pengolahan data | T04 |
+| ID  | Topik                    | Prasyarat |
+| --- | ------------------------ | --------- |
+| T01 | Algoritma dan pseudocode | —         |
+| T02 | Variabel dan tipe data   | —         |
+| T03 | Percabangan              | T02       |
+| T04 | Perulangan               | T03       |
+| T05 | Fungsi                   | T04       |
+| T06 | List dan pengolahan data | T04       |
 
 Katalog minimal 18 materi (3 tingkat x 6 topik). Setiap materi berisi tujuan, penjelasan pendek, contoh, satu latihan dan kriteria keberhasilan; durasi 10–30 menit. Contoh T04 remedial: menelusuri nilai counter pada loop sederhana; practice: menjumlahkan nilai dalam list; enrichment: membandingkan dua solusi iterasi. Mahasiswa menulis isi materi sendiri dan mencatat referensi.
 
@@ -186,12 +187,12 @@ Penerapan 5V secara konseptual: Volume (uji dataset lebih besar), Velocity (eval
 
 `mastery = mean(normalized_score)` untuk seluruh evaluasi valid siswa pada topik dalam rentang tanggal. Jika tidak ada evaluasi, mastery = null, status = Belum dievaluasi. Jangan mengganti null dengan 0.
 
-| Kondisi | Status | Materi |
-|---|---|---|
-| 0 <= mastery < 75 | Perlu penguatan | remedial |
-| 75 <= mastery < 90 | Cukup menguasai | practice |
-| 90 <= mastery <= 100 | Menguasai | enrichment |
-| null | Belum dievaluasi | asesmen diagnostik, bukan remedial |
+| Kondisi              | Status           | Materi                             |
+| -------------------- | ---------------- | ---------------------------------- |
+| 0 <= mastery < 75    | Perlu penguatan  | remedial                           |
+| 75 <= mastery < 90   | Cukup menguasai  | practice                           |
+| 90 <= mastery <= 100 | Menguasai        | enrichment                         |
+| null                 | Belum dievaluasi | asesmen diagnostik, bukan remedial |
 
 Ambang merupakan asumsi proyek yang dapat diubah pada config; bukan KKM resmi sekolah. Jika jumlah evaluasi < 2, beri label bukti terbatas. Nilai keseluruhan siswa = rata-rata mastery topik yang memiliki data (bobot topik sama). Tampilkan cakupan `topik dinilai / total topik`. Ketuntasan = jumlah topik dengan mastery >= 75 dibagi jumlah topik yang dinilai; jika penyebut nol, tampilkan N/A.
 
@@ -241,17 +242,17 @@ return results
 
 ## 8. Kontrak modul dan state
 
-| Fungsi | Input | Output |
-|---|---|---|
-| validate_evaluations | DataFrame, master IDs, existing IDs | clean rows, errors, duplicate count |
-| save_evaluations | validated rows, connection | inserted/skipped count; atomic |
-| load_evaluations | connection, filters | DataFrame dengan schema tetap |
-| normalize_scores | valid DataFrame | salinan dengan normalized_score |
-| calculate_mastery | normalized DataFrame, topic catalog | satu baris per siswa/topik relevan |
-| calculate_class_summary | mastery DataFrame | agregat topik dan coverage |
-| classify_mastery | float atau null | status dan level |
-| recommend | mastery, topics, materials | active, deferred, diagnostic |
-| export_csv | result DataFrame | bytes UTF-8 |
+| Fungsi                  | Input                               | Output                              |
+| ----------------------- | ----------------------------------- | ----------------------------------- |
+| validate_evaluations    | DataFrame, master IDs, existing IDs | clean rows, errors, duplicate count |
+| save_evaluations        | validated rows, connection          | inserted/skipped count; atomic      |
+| load_evaluations        | connection, filters                 | DataFrame dengan schema tetap       |
+| normalize_scores        | valid DataFrame                     | salinan dengan normalized_score     |
+| calculate_mastery       | normalized DataFrame, topic catalog | satu baris per siswa/topik relevan  |
+| calculate_class_summary | mastery DataFrame                   | agregat topik dan coverage          |
+| classify_mastery        | float atau null                     | status dan level                    |
+| recommend               | mastery, topics, materials          | active, deferred, diagnostic        |
+| export_csv              | result DataFrame                    | bytes UTF-8                         |
 
 Gunakan fungsi murni untuk domain dan type hints. DataFrame kosong tetap memiliki kolom yang diperlukan. UI memakai session_state untuk filter dan status preview; jangan menyimpan koneksi SQLite global yang tidak aman lintas thread. Setelah commit, muat ulang data dan invalidasi cache terkait. Jangan cache data pribadi lintas pengguna. Ekspor string yang berpotensi menjadi formula spreadsheet (awalan =, +, -, @, tab, CR) dengan perlindungan yang sesuai; nilai numerik tetap numerik.
 
@@ -304,32 +305,32 @@ Loading: spinner saat impor/analisis; success: jumlah data tersimpan; error: ala
 
 ## 11. Rencana pengujian
 
-| ID | Skenario | Ekspektasi |
-|---|---|---|
-| T01 | 6/10 dan 70/100 | mastery 65 |
-| T02 | mastery 74.99, 75, 89.99, 90, 100 | kategori sesuai batas |
-| T03 | skor 0 dengan maksimum 10 | valid, mastery 0 |
-| T04 | maksimum 0, negatif, NaN, Infinity | ditolak |
-| T05 | skor > maksimum | ditolak |
-| T06 | tanggal invalid/masa depan | ditolak |
-| T07 | FK tidak dikenal | ditolak |
-| T08 | ID sama, isi sama | skip tanpa duplikasi |
-| T09 | ID sama, isi berbeda | konflik, tidak commit |
-| T10 | batch valid dan invalid | tidak ada insert parsial |
-| T11 | tidak ada evaluasi | null dan diagnostik |
-| T12 | satu evaluasi | label bukti terbatas |
-| T13 | prasyarat <75 atau null | materi lanjutan tertunda |
-| T14 | siklus prasyarat | katalog ditolak |
-| T15 | katalog materi kosong | fallback informatif |
-| T16 | prioritas sama | urutan topic_id stabil |
-| T17 | tambah evaluasi 100 pada contoh | mastery 76.67, practice |
-| T18 | filter tanggal inklusif | hasil sesuai batas tanggal |
-| T19 | ekspor hasil filter | baris sesuai tampilan |
-| T20 | restart aplikasi | data tersimpan |
-| T21 | demo dimuat dua kali | tetap 540 evaluasi |
-| T22 | kelas dengan frekuensi evaluasi berbeda | rata-rata antar mastery siswa |
-| T23 | formula pada teks ekspor | tidak dieksekusi sebagai formula |
-| T24 | layar sempit dan data kosong | UI terbaca, tanpa crash |
+| ID  | Skenario                                | Ekspektasi                       |
+| --- | --------------------------------------- | -------------------------------- |
+| T01 | 6/10 dan 70/100                         | mastery 65                       |
+| T02 | mastery 74.99, 75, 89.99, 90, 100       | kategori sesuai batas            |
+| T03 | skor 0 dengan maksimum 10               | valid, mastery 0                 |
+| T04 | maksimum 0, negatif, NaN, Infinity      | ditolak                          |
+| T05 | skor > maksimum                         | ditolak                          |
+| T06 | tanggal invalid/masa depan              | ditolak                          |
+| T07 | FK tidak dikenal                        | ditolak                          |
+| T08 | ID sama, isi sama                       | skip tanpa duplikasi             |
+| T09 | ID sama, isi berbeda                    | konflik, tidak commit            |
+| T10 | batch valid dan invalid                 | tidak ada insert parsial         |
+| T11 | tidak ada evaluasi                      | null dan diagnostik              |
+| T12 | satu evaluasi                           | label bukti terbatas             |
+| T13 | prasyarat <75 atau null                 | materi lanjutan tertunda         |
+| T14 | siklus prasyarat                        | katalog ditolak                  |
+| T15 | katalog materi kosong                   | fallback informatif              |
+| T16 | prioritas sama                          | urutan topic_id stabil           |
+| T17 | tambah evaluasi 100 pada contoh         | mastery 76.67, practice          |
+| T18 | filter tanggal inklusif                 | hasil sesuai batas tanggal       |
+| T19 | ekspor hasil filter                     | baris sesuai tampilan            |
+| T20 | restart aplikasi                        | data tersimpan                   |
+| T21 | demo dimuat dua kali                    | tetap 540 evaluasi               |
+| T22 | kelas dengan frekuensi evaluasi berbeda | rata-rata antar mastery siswa    |
+| T23 | formula pada teks ekspor                | tidak dieksekusi sebagai formula |
+| T24 | layar sempit dan data kosong            | UI terbaca, tanpa crash          |
 
 Unit test domain tanpa UI; integration test SQLite temporary database; smoke test jalankan Streamlit dan buka halaman secara manual. Catat expected, actual, pass/fail, tanggal, bukti dan perbaikan. Semua status awal `Not run`. Jangan membuat screenshot hasil sebelum program berjalan.
 
@@ -352,15 +353,15 @@ Skenario demo: buka aplikasi dari terminal, muat demo, tunjukkan data dan valida
 
 ## 13. Milestone implementasi
 
-| Tahap | Pekerjaan mahasiswa | Gate |
-|---|---|---|
-| M1 | Setup repo, schema, katalog, data demo | dataset dan schema tervalidasi |
-| M2 | Validasi, repository, impor/manual | transaksi dan tes input lulus |
-| M3 | Analisis, status, tren | hitungan manual cocok |
-| M4 | Recommendation engine | aturan, prasyarat, fallback lulus |
-| M5 | UI dan grafik | alur end-to-end berjalan |
-| M6 | Ekspor, pengujian, perbaikan | hasil tes aktual tercatat |
-| M7 | README, laporan, screenshot, video | mahasiswa dapat menjelaskan program |
+| Tahap | Pekerjaan mahasiswa                    | Gate                                |
+| ----- | -------------------------------------- | ----------------------------------- |
+| M1    | Setup repo, schema, katalog, data demo | dataset dan schema tervalidasi      |
+| M2    | Validasi, repository, impor/manual     | transaksi dan tes input lulus       |
+| M3    | Analisis, status, tren                 | hitungan manual cocok               |
+| M4    | Recommendation engine                  | aturan, prasyarat, fallback lulus   |
+| M5    | UI dan grafik                          | alur end-to-end berjalan            |
+| M6    | Ekspor, pengujian, perbaikan           | hasil tes aktual tercatat           |
+| M7    | README, laporan, screenshot, video     | mahasiswa dapat menjelaskan program |
 
 Prioritaskan M1–M5 dan dokumentasi wajib sebelum fitur tambahan. Jadwal aktual disesuaikan dengan sisa waktu pengumpulan; dokumen soal hanya menyatakan 10 hari, bukan jam penutupan Google Form.
 
@@ -381,18 +382,18 @@ Pengumpulan melalui Google Form kelas. SDD bukan pengganti laporan akhir atau ko
 
 ### 14.1 Matriks keterlacakan UAS
 
-| Ketentuan sumber | Implementasi / bukti |
-|---|---|
-| Tema rekomendasi, hal. 1 B.2 | FR04–FR05, algoritma dan demo |
-| Proyek individu, hal. 1 D.1 | log pengembangan dan demonstrasi sendiri |
-| Python diperbolehkan, D.2 | entry point Python |
-| Data sah/simulasi, D.3 | dataset sintetis dan provenance |
-| Program berjalan, D.4 | smoke test dan video |
-| Minimal tiga fitur, D.5 | FR02/03, FR04, FR05 |
-| Keluaran, D.6 | grafik, tabel, rekomendasi, ekspor |
-| Dokumentasi, D.7 | README, log, laporan, screenshot |
-| Sistematika laporan, hal. 2 E.1–10 | bagian 14 dan checklist |
-| Bahasa, cover, Google Form, minim AI | bagian 0, 1, 14 |
+| Ketentuan sumber                     | Implementasi / bukti                     |
+| ------------------------------------ | ---------------------------------------- |
+| Tema rekomendasi, hal. 1 B.2         | FR04–FR05, algoritma dan demo            |
+| Proyek individu, hal. 1 D.1          | log pengembangan dan demonstrasi sendiri |
+| Python diperbolehkan, D.2            | entry point Python                       |
+| Data sah/simulasi, D.3               | dataset sintetis dan provenance          |
+| Program berjalan, D.4                | smoke test dan video                     |
+| Minimal tiga fitur, D.5              | FR02/03, FR04, FR05                      |
+| Keluaran, D.6                        | grafik, tabel, rekomendasi, ekspor       |
+| Dokumentasi, D.7                     | README, log, laporan, screenshot         |
+| Sistematika laporan, hal. 2 E.1–10   | bagian 14 dan checklist                  |
+| Bahasa, cover, Google Form, minim AI | bagian 0, 1, 14                          |
 
 ## 15. Referensi awal untuk dipelajari
 
